@@ -98,5 +98,5 @@
   </main>
 </div>
 <div id="toast" class="toast"></div>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="assistente-smart-phone-house.js"></script>
 </body></html>
