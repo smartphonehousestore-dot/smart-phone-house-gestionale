@@ -1,0 +1,44 @@
+SMART PHONE HOUSE - PROGETTO CLOUD PRONTO PER CONFIGURAZIONE
+
+COSA C'E' NEL PACCHETTO
+- App web responsive installabile su iPhone, Android e computer (PWA)
+- Login email/password Supabase, con indirizzo amministratore preimpostato
+- Dashboard, vendite/acquisti, magazzino, spese, report, CSV
+- Schema SQL con Row Level Security e allowlist per un solo amministratore
+- Manifest, icona e service worker
+
+COSA NON E' ANCORA ATTIVO
+Non è stata creata né pubblicata alcuna risorsa Supabase/Vercel: non ho accesso ai tuoi account esterni.
+Il login cloud si attiva solo dopo aver creato il progetto, configurato le chiavi e creato l'utente amministratore.
+Non condividere mai password, service_role key o codici di accesso in chat.
+Il progetto non registra dati fiscali completi e il margine è gestionale, non una liquidazione IVA o un utile netto certificato.
+
+CONFIGURAZIONE (una tantum)
+1. Crea un progetto su https://supabase.com/ (regione UE consigliata).
+2. In Authentication > Providers, abilita Email e disabilita le registrazioni pubbliche se l'opzione è disponibile.
+3. In Authentication > Users, crea un utente:
+   email: smartphonehousestore@gmail.com
+   password: scegline una robusta e conservala nel tuo password manager.
+4. In SQL Editor, esegui tutto il contenuto di schema.sql.
+5. Copia l'UUID dell'utente appena creato dalla pagina Users. In SQL Editor esegui:
+   insert into public.admin_allowlist(user_id,email)
+   values ('INCOLLA-QUI-UUID','smartphonehousestore@gmail.com');
+6. In Project Settings > API, copia Project URL e anon/public key.
+   Inseriscili in config.js nei campi url e anonKey. La anon key è destinata al client; non usare mai service_role.
+7. Pubblica la cartella su hosting HTTPS (ad es. Vercel) collegando il repository Git oppure caricando i file tramite un flusso supportato.
+   Imposta la root directory sulla cartella del progetto; nessuna build command è necessaria.
+8. Apri l'URL HTTPS: accedi con l'account amministratore. Da iPhone Safari > Condividi > Aggiungi alla schermata Home; da Android Chrome > Installa app.
+
+NOTE DI SICUREZZA E OPERATIVE
+- La sicurezza effettiva dipende da RLS, allowlist e configurazione corretta dell'utente.
+- Non mettere service_role key nel frontend.
+- Prima di usarlo in produzione, testare accesso negato a un secondo utente, backup e ripristino.
+- I dati cliente sensibili non vanno inseriti nei campi note.
+- Per ora le permute sono annotate nelle note e nel costo del movimento; la gestione completa del bene ricevuto come articolo di magazzino va implementata come modulo dedicato.
+
+
+AGGIORNAMENTO LOGO ORIGINALE (1 DICEMBRE 2026)
+- Il logo originale fornito e incluso senza ridisegni in assets/logo-original.png.
+- L’icona PWA per Android/iPhone usa lo stesso logo intero, ridimensionato proporzionalmente e centrato su sfondo bianco.
+- Per applicare l’aggiornamento, pubblicare nuovamente tutti i file di questa cartella sul progetto Vercel.
+- Dopo la pubblicazione, chiudere e riaprire Safari; se l’icona Home non cambia, rimuovere il collegamento precedente e aggiungerlo di nuovo da Safari > Condividi > Aggiungi alla schermata Home.

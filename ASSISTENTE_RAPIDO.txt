@@ -1,0 +1,20 @@
+ASSISTENTE RAPIDO - SMART PHONE HOUSE
+
+Questa versione aggiunge alla Dashboard un inserimento guidato in linguaggio naturale.
+Esempio vendita:
+  Ho venduto iPhone 16 128 GB a 600 euro, pagato 390 euro
+Esempio acquisto:
+  Ho comprato iPhone 15 Pro 256 GB a 350 euro
+Esempio spesa:
+  Spesa luce 120 euro
+
+Il sistema prepara un'anteprima modificabile e NON salva finche' non premi Conferma e salva.
+I record vengono scritti nelle tabelle Supabase gia' usate dall'app.
+
+LIMITI DI QUESTA PRIMA VERSIONE:
+- Riconosce vendite, acquisti e spese con frasi semplici.
+- Per una vendita richiede prezzo incassato e costo merce.
+- Non usa un modello AI esterno: l'interpretazione e' basata su regole locali.
+- Permute e carichi/scarichi di magazzino vanno ancora registrati dai rispettivi moduli.
+- La vendita non scarica automaticamente la giacenza in questa versione.
+- Verificare sempre anteprima, data e importi prima di confermare.

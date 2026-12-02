@@ -1,0 +1,20 @@
+SMART PHONE HOUSE - PASSI SUCCESSIVI
+
+Ho aggiunto al pacchetto il file IMPORT_VENDITE_DICEMBRE_2026.sql.
+
+Prima di eseguirlo:
+1. Accedi al progetto Supabase associato all'app.
+2. Verifica che in Authentication > Users esista l'utente smartphonehousestore@gmail.com.
+3. Verifica che lo schema iniziale (schema.sql) sia già stato eseguito e che l'utente sia autorizzato in admin_allowlist.
+4. Apri SQL Editor, incolla il contenuto di IMPORT_VENDITE_DICEMBRE_2026.sql ed eseguilo.
+5. Il controllo finale deve mostrare 2 movimenti e 2 articoli in magazzino.
+
+Lo script importa:
+- 01/12: iPhone 18 Pro 256 GB, vendita 1.370 EUR, costo 1.120 EUR, margine 250 EUR.
+- 02/12: iPhone 13 Pro 128 GB, vendita 350 EUR, costo complessivo 240 EUR, margine 110 EUR.
+- Permute del 01/12: iPhone 16 Pro Max (costo 600, prezzo previsto 820) e Samsung A51 (costo 30 + batteria 14, prezzo previsto 125).
+- I 35 EUR promessi per il difetto fotocamera restano annotati come non incassati e NON vengono conteggiati.
+
+Nota: la registrazione vendite usa il totale di vendita come ricavo. Per l'iPhone 18 Pro il totale di 1.370 EUR è composto da 500 EUR di acconto, 630 EUR di permute e 240 EUR di saldo da incassare il 16/12/2026. Il gestionale attuale non ha ancora un vero registro rate/acconti: il saldo va monitorato separatamente fino all'implementazione del modulo dedicato.
+
+Non inserire mai service_role key o password nel frontend o in chat. Prima di pubblicare una nuova versione, fare backup del database.
