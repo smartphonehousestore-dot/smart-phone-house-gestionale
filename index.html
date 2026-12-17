@@ -43,7 +43,20 @@
         <div class="assistant-actions"><button id="assistantAnalyze" class="primary" type="button">Prepara registrazione</button><span class="tiny">Nessun dato viene salvato senza la tua conferma.</span></div>
         <div id="assistantPreview" class="assistant-preview hidden" aria-live="polite"></div>
       </div>
-      <div class="welcome"><div><p class="eyebrow">IL TUO NEGOZIO, SOTTO CONTROLLO</p><h2>Buon lavoro.</h2><p>Qui trovi l'andamento aggiornato della tua attività.</p></div><div class="goal"><span>OBIETTIVO UTILE MENSILE</span><strong>€ 6.000</strong></div></div>
+      <div class="welcome"><div><p class="eyebrow">IL TUO NEGOZIO, SOTTO CONTROLLO</p><h2>Buon lavoro.</h2><p>Qui trovi l'andamento aggiornato della tua attività.</p></div><div class="goal"><span>OBIETTIVO UTILE MENSILE</span><strong id="goalHeadline">6.000 €</strong></div></div>
+      <div class="panel target-panel" aria-labelledby="targetTitle">
+        <div class="panel-head"><div><p class="eyebrow">OBIETTIVO DI DICEMBRE 2026</p><h3 id="targetTitle">Avanzamento utile mensile</h3></div><span id="targetSource" class="target-source">Caricamento…</span></div>
+        <div class="target-figures">
+          <div><span>Utile realizzato</span><strong id="tAchieved">1.798 €</strong></div>
+          <div><span>Obiettivo mensile</span><strong id="tTarget">6.000 €</strong></div>
+          <div><span>Percentuale raggiunta</span><strong id="tPercent" class="gold">29,97%</strong></div>
+          <div><span>Utile ancora da raggiungere</span><strong id="tRemaining">4.202 €</strong></div>
+        </div>
+        <div id="tBar" class="target-bar" role="progressbar" aria-label="Avanzamento obiettivo utile di dicembre 2026" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29.97" aria-valuetext="29,97% raggiunto">
+          <div id="tBarFill" class="target-bar-fill" style="width:29.97%"></div>
+        </div>
+        <div class="target-scale"><span>0 €</span><span id="tScaleEnd">6.000 €</span></div>
+      </div>
       <div class="stats">
         <article class="stat"><span>Vendite del mese</span><strong id="kSales">€ 0,00</strong><small>Incassi registrati</small></article>
         <article class="stat"><span>Margine lordo del mese</span><strong id="kMargin">€ 0,00</strong><small>Vendite meno costo merce</small></article>

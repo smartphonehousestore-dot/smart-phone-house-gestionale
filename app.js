@@ -7,13 +7,13 @@ $('mDate').value=today();$('eDate').value=today();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function configured(){return window.SPH_CONFIG&&SPH_CONFIG.url&&SPH_CONFIG.anonKey&&!SPH_CONFIG.url.includes('INSERISCI')}
 function showLogin(msg=''){ $('login').classList.remove('hidden');$('app').classList.add('hidden');$('loginMsg').textContent=msg; }
-function showApp(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userEmail').textContent=currentUser.email;loadAll(); }
+function showApp(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userEmail').textContent=currentUser.email;loadAll();watchMonthlyTarget(); }
 async function boot(){
  if(!configured()){showLogin('Configurazione cloud da completare: consulta INSTALLAZIONE.txt nel pacchetto.');$('loginForm').addEventListener('submit',e=>e.preventDefault());return;}
  db=window.supabase.createClient(SPH_CONFIG.url,SPH_CONFIG.anonKey);
  const {data:{session}}=await db.auth.getSession();
  if(session){currentUser=session.user;if(currentUser.email.toLowerCase()===ADMIN)showApp();else{await db.auth.signOut();showLogin('Account non autorizzato.');}}
- db.auth.onAuthStateChange(async(_event,session)=>{if(session&&session.user.email.toLowerCase()===ADMIN){currentUser=session.user;showApp()}else if(!session){currentUser=null;showLogin()}});
+ db.auth.onAuthStateChange(async(_event,session)=>{if(session&&session.user.email.toLowerCase()===ADMIN){currentUser=session.user;showApp()}else if(!session){currentUser=null;unwatchMonthlyTarget();showLogin()}});
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!db){showLogin('Prima configura il progetto cloud seguendo INSTALLAZIONE.txt.');return}
  const email=$('email').value.trim().toLowerCase();if(email!==ADMIN){showLogin('Questo indirizzo non è autorizzato.');return}
@@ -23,7 +23,43 @@ document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>navigate(b.dataset.pa
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));$('pageTitle').textContent=({dashboard:'Dashboard',movimenti:'Vendite e acquisti',magazzino:'Magazzino',spese:'Spese',report:'Report'})[page];$('crumb').textContent=page.toUpperCase();if(page==='report')renderReport();}
 async function getRows(table){const {data,error}=await db.from(table).select('*').order('created_at',{ascending:false});if(error)throw error;return data||[]}
-async function loadAll(){try{cache.movements=await getRows('movements');cache.stock=await getRows('inventory');cache.expenses=await getRows('expenses');renderAll()}catch(e){toast('Errore caricamento dati: '+e.message)}}
+async function loadAll(){loadMonthlyTarget();try{cache.movements=await getRows('movements');cache.stock=await getRows('inventory');cache.expenses=await getRows('expenses');renderAll()}catch(e){toast('Errore caricamento dati: '+e.message)}}
+
+// Obiettivo utile mensile: legge target_amount e achieved_amount da monthly_targets (dicembre 2026).
+const TARGET_YEAR=2026, TARGET_MONTH=12, TARGET_DEFAULTS={target:6000,achieved:1798};
+let targetChannel=null, targetPoll=null;
+const groupInt=n=>String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function euro(n){n=Number(n||0);const cents=Math.round(Math.abs(n)*100)%100;return (n<0?'-':'')+groupInt(n)+(cents?','+String(cents).padStart(2,'0'):'')+' €'}
+function isTargetMonth(r){
+ const ym=`${TARGET_YEAR}-${String(TARGET_MONTH).padStart(2,'0')}`;
+ for(const k of ['month','target_month','period','month_year','reference_month','month_start','date']){const v=r[k];if(typeof v==='string'&&(v.startsWith(ym)||v===`${TARGET_MONTH}/${TARGET_YEAR}`||v===`${TARGET_MONTH}-${TARGET_YEAR}`))return true}
+ return Number(r.year)===TARGET_YEAR&&Number(r.month)===TARGET_MONTH;
+}
+function renderMonthlyTarget(target,achieved,source,state){
+ target=Math.max(0,Number(target)||0);achieved=Number(achieved)||0;
+ const pct=target>0?achieved/target*100:0, remaining=Math.max(0,target-achieved), width=Math.min(100,Math.max(0,pct));
+ const pctText=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(pct)+'%';
+ $('tAchieved').textContent=euro(achieved);$('tTarget').textContent=euro(target);$('tPercent').textContent=pctText;$('tRemaining').textContent=euro(remaining);
+ $('goalHeadline').textContent=euro(target);$('tScaleEnd').textContent=euro(target);
+ $('tBarFill').style.width=width+'%';$('tBar').classList.toggle('done',pct>=100);
+ $('tBar').setAttribute('aria-valuenow',width.toFixed(2));$('tBar').setAttribute('aria-valuetext',pctText+' raggiunto');
+ const s=$('targetSource');s.textContent=source;s.className='target-source '+(state||'');
+}
+async function loadMonthlyTarget(){
+ if(!db)return;
+ const {data,error}=await db.from('monthly_targets').select('*');
+ if(error){renderMonthlyTarget(TARGET_DEFAULTS.target,TARGET_DEFAULTS.achieved,'Valori iniziali · lettura Supabase non riuscita','warn');return}
+ const row=(data||[]).find(isTargetMonth);
+ if(!row){renderMonthlyTarget(TARGET_DEFAULTS.target,TARGET_DEFAULTS.achieved,'Valori iniziali · riga dicembre 2026 non trovata','warn');return}
+ renderMonthlyTarget(row.target_amount,row.achieved_amount,'Sincronizzato con Supabase','live');
+}
+function watchMonthlyTarget(){
+ if(!db||targetChannel)return;
+ targetChannel=db.channel('sph-monthly-targets').on('postgres_changes',{event:'*',schema:'public',table:'monthly_targets'},()=>loadMonthlyTarget()).subscribe();
+ targetPoll=setInterval(()=>{if(!document.hidden)loadMonthlyTarget()},30000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&targetChannel)loadMonthlyTarget()});
+function unwatchMonthlyTarget(){if(targetChannel){db.removeChannel(targetChannel);targetChannel=null}if(targetPoll){clearInterval(targetPoll);targetPoll=null}}
 function monthRows(rows,dateField='date'){const m=today().slice(0,7);return rows.filter(r=>(r[dateField]||'').slice(0,7)===m)}
 function renderAll(){renderDashboard();renderMovements();renderStock();renderExpenses();renderReport()}
 function table(headers,rows){if(!rows.length)return '<p class="muted pad">Nessun dato registrato.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
