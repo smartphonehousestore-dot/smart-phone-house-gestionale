@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Smart Phone House | Gestionale</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assistant.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
@@ -36,13 +36,24 @@
   <main class="main">
     <header><div><p class="eyebrow">SMART PHONE HOUSE / <span id="crumb">PANORAMICA</span></p><h1 id="pageTitle">Dashboard</h1></div><div class="header-right"><span class="live-dot"></span><span>Area privata</span></div></header>
     <section id="dashboard" class="page">
-      <div class="panel assistant-panel">
-        <div class="panel-head"><div><p class="eyebrow">INSERIMENTO RAPIDO</p><h3>Assistente Smart Phone House</h3></div></div>
-        <p class="muted">Scrivi o detta una vendita, un acquisto o una spesa. Controlla l'anteprima e conferma prima del salvataggio. Permute e carichi di magazzino restano nei rispettivi moduli.</p>
-        <textarea id="assistantText" rows="3" placeholder="Es. Ho venduto iPhone 16 128 GB a 600 euro, pagato 390 euro"></textarea>
-        <div class="assistant-actions"><button id="assistantAnalyze" class="primary" type="button">Prepara registrazione</button><span class="tiny">Nessun dato viene salvato senza la tua conferma.</span></div>
-        <div id="assistantPreview" class="assistant-preview hidden" aria-live="polite"></div>
-      </div>
+      <section id="sphChat" class="panel sph-chat" aria-labelledby="sphChatTitle">
+        <div class="sph-chat-head">
+          <div class="sph-chat-title"><p class="eyebrow">ASSISTENTE AI</p><h3 id="sphChatTitle">Assistente Smart Phone House</h3></div>
+          <div class="sph-chat-tools">
+            <button id="sphHistoryBtn" class="subtle" type="button" aria-expanded="false" aria-controls="sphHistory">Storico</button>
+            <button id="sphNewBtn" class="subtle" type="button">Nuova</button>
+            <button id="sphExpandBtn" class="subtle sph-expand" type="button" aria-label="Apri a schermo intero" aria-pressed="false">Espandi</button>
+          </div>
+        </div>
+        <div id="sphHistory" class="sph-history hidden" aria-label="Storico conversazioni"></div>
+        <div id="sphLog" class="sph-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form id="sphForm" class="sph-form">
+          <label for="sphInput" class="sr-only">Scrivi all'assistente</label>
+          <textarea id="sphInput" rows="1" maxlength="2000" enterkeyhint="send" placeholder="Chiedi o registra un’operazione…"></textarea>
+          <button id="sphSend" class="primary" type="submit">Invia</button>
+        </form>
+        <p class="sph-foot">Risposte basate solo sui dati del gestionale. Nessuna operazione viene salvata senza la tua conferma.</p>
+      </section>
       <div class="welcome"><div><p class="eyebrow">IL TUO NEGOZIO, SOTTO CONTROLLO</p><h2>Buon lavoro.</h2><p>Qui trovi l'andamento aggiornato della tua attività.</p></div><div class="goal"><span>OBIETTIVO UTILE MENSILE</span><strong>€ 6.000</strong></div></div>
       <div class="stats">
         <article class="stat"><span>Vendite del mese</span><strong id="kSales">€ 0,00</strong><small>Incassi registrati</small></article>
@@ -98,5 +109,5 @@
   </main>
 </div>
 <div id="toast" class="toast"></div>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="assistant.js"></script>
 </body></html>

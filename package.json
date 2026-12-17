@@ -1,0 +1,13 @@
+{
+  "name": "smart-phone-house-gestionale",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "ai": "^7.1.13",
+    "zod": "^4.6.7"
+  }
+}

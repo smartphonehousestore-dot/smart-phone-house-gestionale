@@ -42,3 +42,15 @@ AGGIORNAMENTO LOGO ORIGINALE (1 DICEMBRE 2026)
 - L’icona PWA per Android/iPhone usa lo stesso logo intero, ridimensionato proporzionalmente e centrato su sfondo bianco.
 - Per applicare l’aggiornamento, pubblicare nuovamente tutti i file di questa cartella sul progetto Vercel.
 - Dopo la pubblicazione, chiudere e riaprire Safari; se l’icona Home non cambia, rimuovere il collegamento precedente e aggiungerlo di nuovo da Safari > Condividi > Aggiungi alla schermata Home.
+
+
+ASSISTENTE AI "ASSISTENTE SMART PHONE HOUSE" (17 DICEMBRE 2026)
+- Chat integrata nella Dashboard (pulsante "Espandi" per lo schermo intero su iPhone).
+- Le risposte usano solo dati letti da Supabase in tempo reale (vendite, acquisti, margini, spese, magazzino, monthly_targets).
+- Vendite, acquisti, spese e carichi di magazzino vengono solo PREPARATI: si salvano esclusivamente premendo "Conferma e salva".
+- Il modello AI gira sul server (funzioni Vercel in api/assistant/, Vercel AI Gateway). Il browser invia solo il token di sessione;
+  il server usa lo stesso token, quindi valgono le policy RLS. Nessuna service_role key è necessaria.
+Attivazione (una tantum):
+1. In Supabase > SQL Editor esegui supabase/assistant.sql (crea storico conversazioni e anteprime, con RLS).
+2. In Vercel > AI Gateway del team abilita il servizio (richiede un metodo di pagamento sul team).
+3. Pubblica il progetto su Vercel. Dopo l'aggiornamento chiudi e riapri l'app dalla schermata Home.
